@@ -73,6 +73,7 @@ PHASE_PROMPTS: dict[str, str] = {
     "transport": "lift and carry the orange box to the {target_side}",
     "place":     "lower the orange box onto the {target_side}",
     "release":   "release the orange box on the {target_side}",
+    "return":    "return the arm to the ready position",
 }
 
 IDLE_THRESHOLD_DEG = 0.05
@@ -145,6 +146,12 @@ def classify_phases(df: pd.DataFrame) -> list[str]:
         hi = min(n, rf + TRANSITION_WINDOW + 1)
         for i in range(lo, hi):
             phases[i] = "release"
+
+    # Label post-release return-to-home frames as "return" instead of "approach".
+    if release_frames:
+        last_release_end = min(n, release_frames[-1] + TRANSITION_WINDOW + 1)
+        for i in range(last_release_end, n):
+            phases[i] = "return"
 
     return phases
 
@@ -311,6 +318,7 @@ def main(
     total_raw = 0
     skipped = 0
     phase_counts: dict[str, int] = {p: 0 for p in PHASE_PROMPTS}
+
 
     for ep_idx, ep in enumerate(episode_paths):
         try:
