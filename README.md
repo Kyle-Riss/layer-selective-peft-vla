@@ -1,120 +1,75 @@
-# 6DOF-VLA
+# Layer-Selective PEFT of Pi-Zero VLA for Trajectory Prediction and Control on Cross-Embodiment Robot Arms
 
-π₀.₅ fine-tuning pipeline for the Dobot MagicianE6 6-DOF robot arm, based on [Physical Intelligence's openpi](https://github.com/Physical-Intelligence/openpi).
+Training code for the paper (Journal of the Korea Society of Computer and Information, 31(11), 2026).
+A pretrained π0.5 vision-language-action model is moved to a new robot — the Dobot Magician E6,
+a 6-DoF arm — by training only selected layers: the language backbone stays frozen, LoRA is
+applied to vision-encoder blocks 18–26 and to every layer of the action expert, and the
+robot-specific input/output layers are trained in full (about 0.44 % of the parameters).
+Built on [Physical Intelligence's openpi](https://github.com/Physical-Intelligence/openpi).
+
+Paper details, data, reproduction and citation: [`docs/paper/`](docs/paper/README.md).
+
+## Pipeline and companion repositories
+
+| Stage | Repository |
+|---|---|
+| Data collection (Dobot E6, HIK + ZED) | [`dobot-xarm-datacollect`](https://github.com/Kyle-Riss/dobot-xarm-datacollect) at tag `paper1-kci2026` |
+| **Training** | this repository |
+| JAX → PyTorch export (LoRA folding) | [`peft-lora-fold`](https://github.com/Kyle-Riss/peft-lora-fold) at tag `paper1-kci2026` |
+| On-robot inference (Jetson AGX Orin, ROS 2) | [`layer-selective-peft-vla-inference`](https://github.com/Kyle-Riss/layer-selective-peft-vla-inference) |
 
 ## Hardware
 
 | Component | Spec |
-|-----------|------|
-| Training GPU | NVIDIA RTX A5000 (25 GB) |
-| Robot | Dobot MagicianE6 (6-DOF) |
-| Camera 1 | HIKRobot — `exterior_image_1_left` |
-| Camera 2 | ZED — `exterior_image_2_left` |
-| Resolution | 224 × 224, 18 fps |
+|---|---|
+| Training GPU | NVIDIA RTX A5000 (24 GB) |
+| Robot | Dobot Magician E6 (6-DoF) with vacuum gripper |
+| Cameras | HIKRobot (front) → `base_0_rgb`, ZED (side) → `left_wrist_0_rgb`, 224 × 224 |
+| Inference | NVIDIA Jetson AGX Orin |
 
-## Installation
+## Install
 
-Requires Ubuntu 22.04 and [uv](https://docs.astral.sh/uv/).
+Ubuntu 22.04 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone --recurse-submodules https://github.com/Kyle-Riss/6DOF-VLA.git
-cd 6DOF-VLA
-
+git clone --recurse-submodules https://github.com/Kyle-Riss/layer-selective-peft-vla.git
+cd layer-selective-peft-vla
 GIT_LFS_SKIP_SMUDGE=1 uv sync
 GIT_LFS_SKIP_SMUDGE=1 uv pip install -e .
 ```
 
-GPU memory requirements:
+LoRA training needs more than 22.5 GB of GPU memory.
 
-| Mode | Memory |
-|------|--------|
-| Fine-Tuning (LoRA) | > 22.5 GB |
-| Fine-Tuning (Full) | > 70 GB |
+## Data
 
-## Dataset Format
+LeRobot dataset `Kyle-Riss/dobot_e6_pick_place_orange_v16`: 198 episodes, 42,495 frames, 16 Hz.
 
-E6 LeRobot dataset contract (`billy/dobot_e6_pick_place_random_v1`):
-
-| Field | Shape | Description |
-|-------|-------|-------------|
-| `state` | (7,) | `[j1, j2, j3, j4, j5, j6, gripper]` — absolute degree, gripper 0~1 |
-| `action` | (7,) | absolute next-step joint position (degree) + gripper cmd |
-| `exterior_image_1_left` | (3, 224, 224) | HIK top-view camera |
-| `exterior_image_2_left` | (3, 224, 224) | ZED scene camera |
-| `prompt` | str | task language instruction |
-
-**action semantics**: `action[t] ≈ state[t+1]` (absolute next-frame position, not delta).
-
-Supported task prompts:
-
-```
-approach red object
-pick red object
-move object to left / right / middle
-place object to left / right / middle
-```
-
-Data conversion:
+| Field | Shape | Meaning |
+|---|---|---|
+| `exterior_image_1_left` | (224, 224, 3) | HIK front camera |
+| `exterior_image_2_left` | (224, 224, 3) | ZED side camera |
+| `state` | (7,) | `[j1 … j6, gripper]`, joint angles in degrees (not fed to the model) |
+| `action` | (7,) | joint **deltas** in degrees (6) + absolute gripper command (1) |
+| `prompt` | str | per-frame phase prompt: approach / pick / move / place × left / right |
 
 ```bash
-uv run examples/e6/convert_e6_episode_to_lerobot.py --data_dir /path/to/raw_episodes
+uv run examples/e6/convert_e6_v16_to_lerobot.py --help
 ```
 
-## Training
-
-### 1. Compute normalization statistics
+## Train
 
 ```bash
-uv run scripts/compute_norm_stats.py --config-name pi05_e6_v1
+uv run scripts/compute_norm_stats.py --config-name pi05_magician_e6_lspeft
+XLA_PYTHON_CLIENT_MEM_FRACTION=0.9 uv run scripts/train.py pi05_magician_e6_lspeft --exp-name lspeft
 ```
 
-LoRA config reuses the same norm stats — no need to recompute separately.
-
-### 2. Run training
-
-**Full fine-tune** (`pi05_e6_v1`):
-- Base checkpoint: `gs://openpi-assets/checkpoints/pi05_base/params`
-- 20,000 steps, batch size 32
-
-```bash
-XLA_PYTHON_CLIENT_MEM_FRACTION=0.9 uv run scripts/train.py pi05_e6_v1 \
-    --exp-name my_experiment
-```
-
-**LoRA** (`pi05_e6_v1_lora`) — recommended:
-- VLM (SigLIP + Gemma) frozen, action-expert LoRA only
-- 32,000 steps, batch size 8, checkpoint every 1,000 steps
-
-```bash
-XLA_PYTHON_CLIENT_MEM_FRACTION=0.9 uv run scripts/train.py pi05_e6_v1_lora \
-    --exp-name my_experiment
-```
-
-Checkpoints are saved to:
-
-```
-checkpoints/pi05_e6_v1_lora/<exp-name>/<step>/
-```
-
-### 3. Monitor training
-
-Training progress is logged to Weights & Biases and the console:
-
-```
-Step 9700: grad_norm=0.1026, loss=0.0089, param_norm=1803.09
-```
-
-## Model Architecture
-
-| Item | Value |
-|------|-------|
-| Base model | π₀.₅ (`pi05_base`) |
-| Action dim (internal) | 32 |
-| Action horizon | 16 |
-| State dim | 7 |
-| Image slots | HIK → `base_0_rgb`, ZED → `left_wrist_0_rgb`, right masked |
-| Freeze (LoRA) | SigLIP + Gemma frozen / action-expert LoRA + action heads trained |
+`pi05_magician_e6_lspeft` is the paper's configuration (20,000 steps, batch 8). It was trained
+under the name `pi05_e6_v23_lora` ("v23"), which still resolves through
+`LEGACY_CONFIG_ALIASES`. The other `pi05_e6_v*` configs are the vision-LoRA layer-band and
+action-parameterisation ablations behind it.
 
 ## Acknowledgments
 
-This repository is a fork of [Physical-Intelligence/openpi](https://github.com/Physical-Intelligence/openpi). Core model architecture (π₀, π₀.₅), training infrastructure, and base checkpoints are from the Physical Intelligence team.
+A fork of [Physical-Intelligence/openpi](https://github.com/Physical-Intelligence/openpi); the π0 / π0.5
+architectures, training infrastructure and base checkpoints are from the Physical Intelligence team.
+Apache-2.0; Gemma weights are subject to `LICENSE_GEMMA.txt`.
