@@ -29,7 +29,7 @@ uv run scripts/train.py pi05_e6_v22_lora --exp-name e6_2cam_lora_v22 2>&1 | tee 
 echo "=============================="
 echo "[CHAIN] v22 완료 → v23 학습 시작 (vision LoRA 15~19)"
 echo "=============================="
-uv run scripts/train.py pi05_e6_v23_lora --exp-name e6_2cam_lora_v23 2>&1 | tee "$LOG_DIR/train_v23.log"
+uv run scripts/train.py pi05_magician_e6_lspeft --exp-name e6_2cam_lora_v23 2>&1 | tee "$LOG_DIR/train_v23.log"
 
 echo "=============================="
 echo "[CHAIN] v23 완료 → v24 학습 시작 (vision LoRA 0~26, full 27L)"
