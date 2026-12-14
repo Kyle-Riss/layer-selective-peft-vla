@@ -50,7 +50,7 @@ LeRobot dataset `Kyle-Riss/dobot_e6_pick_place_orange_v16`: 198 episodes, 42,495
 | `exterior_image_2_left` | (224, 224, 3) | ZED side camera |
 | `state` | (7,) | `[j1 … j6, gripper]`, joint angles in degrees (not fed to the model) |
 | `action` | (7,) | joint **deltas** in degrees (6) + absolute gripper command (1) |
-| `prompt` | str | per-frame phase prompt: approach / pick / move / place × left / right |
+| `prompt` | str | per-frame phase prompt: approach / pick up / lift / move / place / release, left or right (10 distinct strings) |
 
 ```bash
 uv run examples/e6/convert_e6_v16_to_lerobot.py --help
@@ -60,6 +60,9 @@ uv run examples/e6/convert_e6_v16_to_lerobot.py --help
 
 ```bash
 uv run scripts/compute_norm_stats.py --config-name pi05_magician_e6_lspeft
+# The config reads its stats from assets/pi05_e6_v17_lora/ (the directory the paper run used),
+# while compute_norm_stats.py writes to assets/<config name>/. Copy them across:
+mkdir -p assets/pi05_e6_v17_lora && cp -r assets/pi05_magician_e6_lspeft/Kyle-Riss assets/pi05_e6_v17_lora/
 XLA_PYTHON_CLIENT_MEM_FRACTION=0.9 uv run scripts/train.py pi05_magician_e6_lspeft --exp-name lspeft
 ```
 

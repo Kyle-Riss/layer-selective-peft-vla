@@ -6,7 +6,7 @@ v10 changes vs v8:
 * A/B section separation: A section j3 decreases during approach, B increases.
 * Faster demo speed: approach dj3 ~0.4-1.0°/f (vs 0.27 in v8).
 * Excluded episodes: {16, 97, 98, 129, 149, 150} mode=9 (IK flip), {193} failed episode.
-* Source: /media/<user>/새 볼륨/Dobot/2CAM-Orange-init (199 raw, 192 valid)
+* Source: <raw_data_dir>/2CAM-Orange-init (199 raw, 192 valid)
 * New HF repo: Kyle-Riss/dobot_e6_pick_place_orange_v10
 
 Phase classification (per frame):
@@ -37,10 +37,10 @@ Expected raw layout per episode directory:
 
 Usage:
     uv run examples/e6/convert_e6_v8_to_lerobot.py \\
-      --root "/media/<user>/새 볼륨/Dobot/2CAM-Orange"
+      --root "<raw_data_dir>/2CAM-Orange"
 
     uv run examples/e6/convert_e6_v8_to_lerobot.py \\
-      --root "/media/<user>/새 볼륨/Dobot/2CAM-Orange" \\
+      --root "<raw_data_dir>/2CAM-Orange" \\
       --push-to-hub --hub-private
 """
 

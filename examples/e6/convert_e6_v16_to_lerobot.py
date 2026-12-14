@@ -5,7 +5,7 @@ v16 changes vs v15:
   - action[6] = gripper ABSOLUTE (0.0 or 1.0), NOT delta.
     Fixes oscillation caused by sparse delta {-1,0,+1} being noisy at inference.
     Executor: suction_cmd = 1 if action[6] > 0.5 else 0 (no accumulation).
-  - Per-frame phase-aligned language prompts (6 phases × 2 directions = 12 tasks).
+  - Per-frame phase-aligned language prompts (6 phases × 2 directions, 10 distinct strings).
     Each frame gets a phase-specific instruction based on gripper state and
     temporal position within the carry segment. No task_group_map randomisation.
 
@@ -26,28 +26,25 @@ Action contract (7D):
   action[6]   = gripper absolute: 1.0=vacuum ON (closed/holding), 0.0=vacuum OFF
   → No norm_stats patch needed (natural q01=0.0, q99=1.0 for binary absolute)
 
-tasks.jsonl (12 entries, 2 direction × 6 phases):
-  Left→right (indices 0-5):
-    0: "approach the orange box on the left"
-    1: "grasp the orange box"
-    2: "lift the orange box"
-    3: "carry the orange box to the right"
-    4: "lower the orange box onto the right side"
-    5: "release the orange box on the right"
-  Right→left (indices 6-11):
-    6: "approach the orange box on the right"
-    7: "grasp the orange box"
-    8: "lift the orange box"
-    9: "carry the orange box to the left"
-    10: "lower the orange box onto the left side"
-    11: "release the orange box on the left"
+tasks.jsonl (10 distinct strings; 6 phases × 2 directions, "lift" and "release" shared):
+  see TASKS below — that list is what the dataset Kyle-Riss/dobot_e6_pick_place_orange_v16 holds.
+    0: "approach the orange box on the left side"
+    1: "pick up the orange box on the left side"
+    2: "lift the orange box"                        (shared)
+    3: "move the orange box to the right section"
+    4: "place the orange box in the right section"
+    5: "release the orange box"                     (shared)
+    6: "approach the orange box on the right side"
+    7: "pick up the orange box on the right side"
+    8: "move the orange box to the left section"
+    9: "place the orange box in the left section"
 
 Usage:
     uv run examples/e6/convert_e6_v16_to_lerobot.py \\
-      --root "/media/<user>/새 볼륨2/Dobot/2CAM-Orange-init"
+      --root "<raw_data_dir>/2CAM-Orange-init"
 
     uv run examples/e6/convert_e6_v16_to_lerobot.py \\
-      --root "/media/<user>/새 볼륨2/Dobot/2CAM-Orange-init" \\
+      --root "<raw_data_dir>/2CAM-Orange-init" \\
       --push-to-hub --hub-private
 """
 

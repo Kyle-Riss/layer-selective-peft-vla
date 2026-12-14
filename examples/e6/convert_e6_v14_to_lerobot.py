@@ -25,10 +25,10 @@ tasks.jsonl (6 entries, 2 anchor groups):
 
 Usage:
     uv run examples/e6/convert_e6_v14_to_lerobot.py \\
-      --root "/media/<user>/새 볼륨2/Dobot/2CAM-Orange-init"
+      --root "<raw_data_dir>/2CAM-Orange-init"
 
     uv run examples/e6/convert_e6_v14_to_lerobot.py \\
-      --root "/media/<user>/새 볼륨2/Dobot/2CAM-Orange-init" \\
+      --root "<raw_data_dir>/2CAM-Orange-init" \\
       --push-to-hub --hub-private
 """
 

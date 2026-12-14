@@ -14,7 +14,7 @@ v13 changes vs v10:
 * next.reward / next.done added — last frame of each sub-episode has reward=1.0, done=True.
   All other frames: reward=0.0, done=False. Matches droid_100 structure.
 * Images in HWC uint8 format (height, width, channel) — required for video encoding.
-* Source: /media/<user>/새 볼륨2/Dobot/2CAM-Orange-init (199 raw, ep193 excluded)
+* Source: <raw_data_dir>/2CAM-Orange-init (199 raw, ep193 excluded)
 * HF repo: Kyle-Riss/dobot_e6_pick_place_orange_v13
 
 Episode-level contract:
@@ -36,10 +36,10 @@ tasks.jsonl (6 entries):
 
 Usage:
     uv run examples/e6/convert_e6_v13_to_lerobot.py \\
-      --root "/media/<user>/새 볼륨2/Dobot/2CAM-Orange-init"
+      --root "<raw_data_dir>/2CAM-Orange-init"
 
     uv run examples/e6/convert_e6_v13_to_lerobot.py \\
-      --root "/media/<user>/새 볼륨2/Dobot/2CAM-Orange-init" \\
+      --root "<raw_data_dir>/2CAM-Orange-init" \\
       --push-to-hub --hub-private
 """
 

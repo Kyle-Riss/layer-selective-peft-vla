@@ -30,18 +30,18 @@ Expected raw layout per episode directory::
 Usage (single episode, explicit task — for sanity checks)::
 
     uv run examples/e6/convert_e6_v2_to_lerobot.py \\
-      --episode-dir "/media/<user>/새 볼륨/Dobot/2CAM-Orange/1"
+      --episode-dir "<raw_data_dir>/2CAM-Orange/1"
 
 Bulk: scan a root and convert every numeric subfolder (skip ``--exclude`` IDs)::
 
     uv run examples/e6/convert_e6_v2_to_lerobot.py \\
-      --root "/media/<user>/새 볼륨/Dobot/2CAM-Orange" \\
+      --root "<raw_data_dir>/2CAM-Orange" \\
       --exclude 382
 
 Push to Hugging Face Hub::
 
     uv run examples/e6/convert_e6_v2_to_lerobot.py \\
-      --root "/media/<user>/새 볼륨/Dobot/2CAM-Orange" \\
+      --root "<raw_data_dir>/2CAM-Orange" \\
       --exclude 382 \\
       --push-to-hub --hub-private
 """

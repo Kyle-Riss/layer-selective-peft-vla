@@ -9,7 +9,7 @@ v10~v12의 핵심 문제인 **per-frame phase prompt**를 **episode-level prompt
 
 ## 현황 진단
 
-### 원본 데이터 (새 볼륨2/Dobot/)
+### 원본 데이터 (<raw_data_dir>/)
 
 | 폴더 | 에피소드 수 | 방향 |
 |------|------------|------|
@@ -143,9 +143,9 @@ idle 제거 후 경계 프레임에 **episode boundary 마킹** 추가:
 
 **멀티 root 지원:**
 ```python
---roots "/media/<user>/새 볼륨2/Dobot/2CAM-Orange" \
-         "/media/<user>/새 볼륨2/Dobot/2CAM-Orange-init" \
-         "/media/<user>/새 볼륨2/Dobot/2CAM-Orange-Opposite"
+--roots "<raw_data_dir>/2CAM-Orange" \
+         "<raw_data_dir>/2CAM-Orange-init" \
+         "<raw_data_dir>/2CAM-Orange-Opposite"
 ```
 
 ### Step 2 — PromptFromLeRobotTask 수정
