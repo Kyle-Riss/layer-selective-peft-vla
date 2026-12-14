@@ -4,7 +4,7 @@
 # 각 20k steps (~3.8 epoch, 42495 frames / batch8)
 
 set -e
-cd /home/<user>/26kp/openpi_upstream_clean
+cd "$(dirname "$0")/../.."
 
 LOG_DIR="/tmp"
 

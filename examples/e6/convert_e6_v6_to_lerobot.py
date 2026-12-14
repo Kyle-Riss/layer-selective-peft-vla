@@ -43,10 +43,10 @@ Expected raw layout per episode directory::
 Usage::
 
     uv run examples/e6/convert_e6_v6_to_lerobot.py \\
-      --root /home/<user>/26kp/2CAM-Orange
+      --root <raw_data_dir>/2CAM-Orange
 
     uv run examples/e6/convert_e6_v6_to_lerobot.py \\
-      --root /home/<user>/26kp/2CAM-Orange \\
+      --root <raw_data_dir>/2CAM-Orange \\
       --push-to-hub --hub-private
 """
 

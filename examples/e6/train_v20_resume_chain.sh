@@ -7,7 +7,7 @@
 # v24: full LoRA (0~26, 27L)
 
 set -e
-cd /home/<user>/26kp/openpi_upstream_clean
+cd "$(dirname "$0")/../.."
 
 LOG_DIR="/tmp"
 
