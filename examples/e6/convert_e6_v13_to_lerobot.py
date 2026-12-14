@@ -406,19 +406,19 @@ def main(
             f"raw={raw_n} → {seg_info}, {ep_frames} pairs | src={source_zone}"
         )
 
-    print(f"\nDone.")
+    print("\nDone.")
     print(f"  Raw episodes : {len(episode_paths)} ({skipped_eps} skipped)")
     print(f"  Sub-episodes : {total_subepisodes} "
           f"(left→right={direction_counts['left']}, right→left={direction_counts['right']})")
     print(f"  Frame pairs  : {total_frames}")
     print(f"  Local root   : {dataset.root}")
-    print(f"\nNext steps:")
+    print("\nNext steps:")
     print(f"  1. Verify: cat {dataset.root}/meta/tasks.jsonl  (expect 6 entries)")
     print(f"  2. Verify: cat {dataset.root}/meta/info.json    (dtype=video, use_videos=true)")
-    print(f"  3. Compute norm_stats:")
-    print(f"     uv run scripts/compute_norm_stats.py --config-name pi05_e6_v13_lora")
-    print(f"  4. Patch gripper norm_stats if q01/q99 ≠ -1/+1:")
-    print(f"     python -c \"from examples.e6.convert_e6_v13_to_lerobot import patch_gripper_norm_stats; ...\"")
+    print("  3. Compute norm_stats:")
+    print("     uv run scripts/compute_norm_stats.py --config-name pi05_e6_v13_lora")
+    print("  4. Patch gripper norm_stats if q01/q99 ≠ -1/+1:")
+    print("     python -c \"from examples.e6.convert_e6_v13_to_lerobot import patch_gripper_norm_stats; ...\"")
 
     if push_to_hub:
         dataset.push_to_hub(

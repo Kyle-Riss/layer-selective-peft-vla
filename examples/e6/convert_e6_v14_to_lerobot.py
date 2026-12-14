@@ -335,16 +335,16 @@ def main(
             f"place@{open_idx} src={source_zone}"
         )
 
-    print(f"\nDone.")
+    print("\nDone.")
     print(f"  Raw episodes  : {len(episode_paths)} ({skipped_eps} skipped)")
     print(f"  Episodes saved: {len(episode_paths) - skipped_eps} "
           f"(left={direction_counts['left']}, right={direction_counts['right']})")
     print(f"  Frame pairs   : {total_frames}")
     print(f"  Local root    : {dataset.root}")
-    print(f"\nNext steps:")
-    print(f"  1. uv run scripts/compute_norm_stats.py --config-name pi05_e6_v14_lora")
-    print(f"  2. patch gripper norm_stats if needed (q01=-1.0, q99=1.0 at index 6)")
-    print(f"  3. uv run scripts/train.py pi05_e6_v14_lora --exp-name e6_2cam_lora_v14")
+    print("\nNext steps:")
+    print("  1. uv run scripts/compute_norm_stats.py --config-name pi05_e6_v14_lora")
+    print("  2. patch gripper norm_stats if needed (q01=-1.0, q99=1.0 at index 6)")
+    print("  3. uv run scripts/train.py pi05_e6_v14_lora --exp-name e6_2cam_lora_v14")
 
     if push_to_hub:
         dataset.push_to_hub(

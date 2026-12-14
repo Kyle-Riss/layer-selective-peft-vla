@@ -472,20 +472,20 @@ def main(
         )
 
     phase_names = ["approach", "pick", "lift", "transport", "place", "release"]
-    print(f"\nDone.")
+    print("\nDone.")
     print(f"  Raw episodes  : {len(episode_paths)} ({skipped_eps} skipped)")
     print(f"  Episodes saved: {len(episode_paths) - skipped_eps} "
           f"(left={direction_counts['left']}, right={direction_counts['right']})")
     print(f"  Frame pairs   : {total_frames}")
-    print(f"  Phase distribution:")
+    print("  Phase distribution:")
     for i, (name, count) in enumerate(zip(phase_names, phase_counts)):
         pct = 100.0 * count / max(1, total_frames)
         print(f"    {i} {name:12s}: {count:6d} ({pct:.1f}%)")
     print(f"  Local root    : {dataset.root}")
-    print(f"\nNext steps:")
-    print(f"  1. uv run scripts/compute_norm_stats.py --config-name pi05_e6_v16_lora")
-    print(f"     (no gripper patch needed — absolute binary action naturally q01=0, q99=1)")
-    print(f"  2. uv run scripts/train.py pi05_e6_v16_lora --exp-name e6_2cam_lora_v16")
+    print("\nNext steps:")
+    print("  1. uv run scripts/compute_norm_stats.py --config-name pi05_e6_v16_lora")
+    print("     (no gripper patch needed — absolute binary action naturally q01=0, q99=1)")
+    print("  2. uv run scripts/train.py pi05_e6_v16_lora --exp-name e6_2cam_lora_v16")
 
     if push_to_hub:
         dataset.push_to_hub(
